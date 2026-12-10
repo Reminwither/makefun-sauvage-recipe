@@ -7,6 +7,7 @@ MAKEFUN_OUTPUT_DIR environment variable, defaulting to /output.
 """
 
 import os
+import sys
 
 ENTRY_LINES = [
     "Sauvage at Home \u2014 DIY Eau de Toilette, 30 ml (~20%)",
@@ -17,6 +18,7 @@ ENTRY_LINES = [
 ]
 
 ENTRY_TEXT = "\n".join(ENTRY_LINES)
+EXPECTED_LENGTH = 649
 
 
 def main():
@@ -25,7 +27,26 @@ def main():
     output_path = os.path.join(output_dir, "entry.txt")
     with open(output_path, "w", encoding="utf-8", newline="") as handle:
         handle.write(ENTRY_TEXT)
-    print("Wrote %d characters to %s" % (len(ENTRY_TEXT), output_path))
+
+    # Read the file back and confirm it matches the intended entry exactly.
+    with open(output_path, "r", encoding="utf-8", newline="") as handle:
+        written = handle.read()
+
+    if written != ENTRY_TEXT:
+        sys.exit(
+            "ERROR: %s does not match the intended entry text "
+            "(read back %d characters, expected %d)"
+            % (output_path, len(written), len(ENTRY_TEXT))
+        )
+    if len(written) != EXPECTED_LENGTH:
+        sys.exit(
+            "ERROR: %s is %d characters, expected exactly %d"
+            % (output_path, len(written), EXPECTED_LENGTH)
+        )
+    if written.endswith("\n"):
+        sys.exit("ERROR: %s ends with a trailing newline, which is not allowed" % output_path)
+
+    print("Wrote and verified %d characters to %s" % (len(written), output_path))
 
 
 if __name__ == "__main__":
